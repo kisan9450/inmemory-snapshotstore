@@ -1,0 +1,14 @@
+%% architecture.mmd
+flowchart TD
+    A[SnapshotServiceImpl] --> B[BatchState]
+    A --> C[ShardSnapshotPartitioner]
+    A --> D[SnapshotCommitCoordinator]
+    D --> E[ShardStateBuilderService]
+    D --> F[SnapshotVersionPublisher]
+    D --> G[HotShardManager]
+    D --> H[BackoffPolicy]
+    A --> I[ShardStateManager]
+
+    style A fill:#f9sf,stroke:#333,stroke-width:2px
+    style I fill:#f9sf,stroke:#333,stroke-width:2px
+    style D fill:#f9sf,stroke:#333,stroke-width:2px

@@ -1,0 +1,43 @@
+%% class_diagram.mmd
+classDiagram
+    class SnapshotServiceImpl {
+        +UUID beginBatch()
+        +void uploadChunk(UUID,List<Snapshot>)
+        +void finalizeBatch(UUID,boolean)
+        +Optional<Snapshot> getLatestSnapshot(String)
+    }
+    class BatchState {
+        +offerAll(List<Snapshot>)
+        +List<TokenSnapshot> peekAll()
+        +int removeAllByTokens(Collection<UUID>)
+        +void compact()
+    }
+    class SnapshotCommitCoordinator {
+        +long commit(UUID, BatchState, Map<Integer,List<Snapshot>>)
+    }
+    class ShardStateManager {
+        +Map<String,Snapshot> buildMergedMapForShard(int,long,List<Snapshot>)
+        +void installCandidateMaps(long, Map<Integer,List<Snapshot>>, long)
+        +void removeCandidateMaps(long, Map<Integer,List<Snapshot>>)
+        +Optional<Snapshot> getLatestSnapshotAtVersion(int,long,String)
+        +void gcOldVersions(long,int)
+    }
+    class HotShardManager {
+        +boolean recordFailuresAndCheckHot(Set<Integer>)
+        +long fallbackPublish(UUID,BatchState,Map<Integer,List<Snapshot>>,ShardStateManager,AtomicLong,AtomicLong)
+    }
+    class SnapshotVersionPublisher {
+        +boolean tryPublish(long,long)
+        +long current()
+    }
+    class ShardStateBuilderService {
+        +void installParallel(long,Map<Integer,List<Snapshot>>, long)
+        +void installSequential(long,Map<Integer,List<Snapshot>>, long)
+    }
+    SnapshotServiceImpl --> BatchState
+    SnapshotServiceImpl --> SnapshotCommitCoordinator
+    SnapshotCommitCoordinator --> ShardStateBuilderService
+    SnapshotCommitCoordinator --> SnapshotVersionPublisher
+    SnapshotCommitCoordinator --> HotShardManager
+    ShardStateBuilderService --> ShardStateManager
+    SnapshotServiceImpl --> ShardStateManager
